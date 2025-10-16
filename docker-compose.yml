@@ -1,0 +1,24 @@
+services:
+  sales-agent:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - AGENT_MODEL=${AGENT_MODEL:-openai/gpt-4o-mini}
+      - OPENROUTER_API_BASE=${OPENROUTER_API_BASE:-https://openrouter.ai/api/v1}
+      - ROUTER_TEMPERATURE=${ROUTER_TEMPERATURE:-0.0}
+      - BUDGET_TEMPERATURE=${BUDGET_TEMPERATURE:-0.2}
+      - SMALLTALK_TEMPERATURE=${SMALLTALK_TEMPERATURE:-0.7}
+      - MAX_HISTORY=${MAX_HISTORY:-10}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ENABLE_LANGFUSE=${ENABLE_LANGFUSE:-false}
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
